@@ -1,0 +1,139 @@
+That separation is much clearer because it distinguishes **operational state** from **automation policy**.
+
+Conceptually, these are independent control planes:
+
+```text id="62vntz"
+Automation Policy
+-----------------
+Automatic PR trigger
+Local CI
+GitHub Actions
+PQC validation jobs
+
+          ||
+
+Runtime Mode
+------------
+LOCAL
+OFFLINE
+GHOST
+PQC
+HYBRID
+ONLINE
+```
+
+A change to one should not implicitly affect the other.
+
+### CI policy
+
+The CI policy should describe **how validation is initiated**, not how the runtime behaves.
+
+For example:
+
+```json id="eoeq1o"
+{
+  "ci": {
+    "automatic_pr_trigger": "DISABLED",
+    "local_runner": "AVAILABLE",
+    "github_actions": "MANUAL",
+    "pqc_validation": "MANUAL"
+  }
+}
+```
+
+This communicates that automation has been reduced without implying that capabilities have been removed.
+
+### Runtime policy
+
+Separately, the runtime should describe the active operating mode and what policy permits in that mode.
+
+A model like this is consistent with your intent:
+
+```json id="ky7o2l"
+{
+  "runtime": {
+    "mode": "GHOST",
+    "transport": "LOOPBACK",
+    "bridge": "AVAILABLE",
+    "online_mode": "AVAILABLE_POLICY_GATED",
+    "pqc_assurance": "AVAILABLE"
+  }
+}
+```
+
+The values within `runtime` should be derived from the active configuration rather than inferred from CI settings.
+
+### PQC reporting
+
+The distinction between **availability** and **execution** is especially important for PQC.
+
+For example:
+
+```text id="1sv0r3"
+Capability:
+    PQC assurance available
+
+Provider:
+    Native provider installed?
+        YES → usable
+        NO  → unavailable
+
+Validation:
+    Manual gate
+```
+
+If the native provider is absent, reporting should reflect that condition accurately:
+
+```text id="h3566j"
+PQC capability: AVAILABLE
+Native provider: UNAVAILABLE
+Validation gate: MANUAL
+Status: SKIPPED (provider unavailable)
+```
+
+That avoids both false positives ("passed") and false negatives ("feature disabled").
+
+### Dashboard ownership
+
+The dashboard can render these independently without conflating them:
+
+```text id="2wpnhy"
+SYSTEM
+
+Runtime Mode:
+  GHOST
+
+Transport:
+  LOOPBACK
+
+Bridge:
+  READY
+
+Online:
+  POLICY GATED
+
+PQC:
+  AVAILABLE
+
+
+CI
+
+Automatic PR:
+  DISABLED
+
+Local Runner:
+  AVAILABLE
+
+GitHub Actions:
+  MANUAL
+
+PQC Validation:
+  MANUAL
+```
+
+This separation also avoids user confusion. A developer looking at the dashboard can immediately distinguish:
+
+- **How the application is currently operating** (runtime state), from
+- **How validation pipelines are configured** (automation policy).
+
+That matches the integration approach you've been outlining: preserve runtime capabilities such as Local, Ghost, PQC, Hybrid, and Online, while independently adjusting when and how CI workflows are triggered.

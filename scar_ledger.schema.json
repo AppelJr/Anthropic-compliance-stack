@@ -1,0 +1,161 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Gate crawl event (scar_ledger.json: one JSON record per line)",
+ "type": "object",
+ "$comment": "event_hash = SHA-512 of the canonical JSON (sorted keys, no whitespace) of the record without event_hash. previous_hash of record 0 is 128 zeros.",
+ "required": [
+  "sequence",
+  "previous_hash",
+  "timestamp",
+  "event_hash",
+  "event_type",
+  "event_class",
+  "tier"
+ ],
+ "properties": {
+  "sequence": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "previous_hash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{128}$"
+  },
+  "timestamp": {
+   "type": "string"
+  },
+  "event_hash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{128}$"
+  },
+  "event_type": {
+   "enum": [
+    "CRAWL_MODEL_NEW",
+    "CRAWL_MODEL_UPDATED",
+    "CRAWL_SOURCE_MISS",
+    "CRAWL_SOURCE_RECOVERED",
+    "CRAWL_PASS_STARTED",
+    "CRAWL_PASS_COMPLETED"
+   ]
+  },
+  "event_class": {
+   "const": "scar"
+  },
+  "tier": {
+   "const": "public"
+  },
+  "model_id": {
+   "type": "string"
+  },
+  "provider": {
+   "type": "string"
+  },
+  "source": {
+   "type": "string"
+  },
+  "url_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "stats_delta": {
+   "type": "object",
+   "description": "field -> [old, new]; tags -> {added, removed}"
+  },
+  "reason": {
+   "type": "string"
+  },
+  "retry_after": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "pass_id": {
+   "type": "string"
+  },
+  "mode": {
+   "const": "full"
+  },
+  "changes": {
+   "type": "integer"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "event_type": {
+      "enum": [
+       "CRAWL_MODEL_NEW",
+       "CRAWL_MODEL_UPDATED"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "model_id",
+     "provider",
+     "source",
+     "url_sha256",
+     "stats_delta"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "event_type": {
+      "const": "CRAWL_SOURCE_MISS"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "source",
+     "reason",
+     "url_sha256"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "event_type": {
+      "const": "CRAWL_SOURCE_RECOVERED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "source",
+     "url_sha256"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "event_type": {
+      "enum": [
+       "CRAWL_PASS_STARTED",
+       "CRAWL_PASS_COMPLETED"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "pass_id",
+     "mode"
+    ]
+   }
+  }
+ ]
+}
