@@ -1,0 +1,13 @@
+{
+  "manifest_type": "sovereignty-ownership-manifest",
+  "manifest_version": "1.0.0",
+  "license": {
+    "name": "SOVEREIGNTY LICENSE",
+    "version": "2.2.2",
+    "document_digest_algorithm": "SHA3-512"
+  },
+  "owner": "AppelJr",
+  "company_scope": "Anthropic",
+  "lane_id": "anthropic-scar",
+  "status": "proposed"
+}

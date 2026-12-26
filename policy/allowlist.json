@@ -1,0 +1,7 @@
+{
+  "allow": ["anthropic", "openai", "xai-grok", "github-copilot"],
+  "block": ["google-gemini", "meta-llama", "firebase", "vertex-ai"],
+  "policy_version": 1,
+  "signature": null,
+  "signed": false
+}

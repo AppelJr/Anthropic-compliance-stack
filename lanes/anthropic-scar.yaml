@@ -1,0 +1,12 @@
+lane:
+  id: anthropic-scar
+  name: Anthropic (Claude) SCAR Lane
+  status: proposed
+  execution: non-executing
+provider:
+  name: Anthropic
+  role: AI assistance, never owner or authority
+  attribution_required: true
+gate: GateOne
+namespace: scar.anthropic
+transport: ssh-ed25519
